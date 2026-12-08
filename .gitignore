@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+install/
+log/
+~$*.sldprt
+~$*.sldasm
+~$*.slddrw
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local submission bundle staging (keeps GitHub root as a clean ROS 2 package)
+submission/

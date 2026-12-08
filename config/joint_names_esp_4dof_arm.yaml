@@ -1,0 +1,1 @@
+controller_joint_names: ['', 'joint1_base_yaw', 'joint2_shoulder', 'joint3_elbow', 'joint4_wrist']

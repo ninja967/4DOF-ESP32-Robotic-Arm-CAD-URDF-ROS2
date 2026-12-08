@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="esp_4dof_arm">
+
+  <!-- Material Palette -->
+  <material name="matte_slate">
+    <color rgba="0.18 0.21 0.25 1.0"/>
+  </material>
+  <material name="dark_charcoal">
+    <color rgba="0.12 0.14 0.16 1.0"/>
+  </material>
+  <material name="anodized_orange">
+    <color rgba="0.90 0.42 0.12 1.0"/>
+  </material>
+  <material name="steel_blue">
+    <color rgba="0.22 0.44 0.68 1.0"/>
+  </material>
+  <material name="brushed_aluminum">
+    <color rgba="0.78 0.80 0.84 1.0"/>
+  </material>
+
+  <!-- 1. Fixed Base Pedestal -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.0 0.0 0.03838" rpy="0 0 0"/>
+      <mass value="1.012321"/>
+      <inertia ixx="0.00166708" ixy="0.0" ixz="0.0" iyy="0.00166708" iyz="0.0" izz="0.00218531"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://esp_4dof_arm/meshes/base_link.STL"/>
+      </geometry>
+      <material name="matte_slate"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://esp_4dof_arm/meshes/base_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- 2. Rotating Turntable & Shoulder Yoke -->
+  <link name="turntable_link">
+    <inertial>
+      <origin xyz="0.0 -0.002884 0.019071" rpy="0 0 0"/>
+      <mass value="0.104666"/>
+      <inertia ixx="0.00006637" ixy="0.0" ixz="0.0" iyy="0.00004866" iyz="-0.00000378" izz="0.00006462"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://esp_4dof_arm/meshes/turntable_link.STL"/>
+      </geometry>
+      <material name="dark_charcoal"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://esp_4dof_arm/meshes/turntable_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Joint 1: Base Yaw (theta_0, axis +Z, L_base = 0.080 m) -->
+  <joint name="joint1_base_yaw" type="revolute">
+    <parent link="base_link"/>
+    <child link="turntable_link"/>
+    <origin xyz="0.0 0.0 0.080" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0.349066" upper="3.141593" effort="20.0" velocity="2.5"/>
+    <dynamics damping="0.1" friction="0.05"/>
+  </joint>
+
+  <!-- 3. Upper Arm Link (L1 = 0.190 m) -->
+  <link name="link1">
+    <inertial>
+      <origin xyz="0.098462 0.001219 0.0" rpy="0 0 0"/>
+      <mass value="0.179533"/>
+      <inertia ixx="0.00003773" ixy="0.00002004" ixz="0.0" iyy="0.00098303" iyz="0.0" izz="0.00097523"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://esp_4dof_arm/meshes/link1.STL"/>
+      </geometry>
+      <material name="anodized_orange"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://esp_4dof_arm/meshes/link1.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Joint 2: Shoulder Pitch (theta_1, axis -Y, L_turntable = 0.040 m => L0 = 0.120 m) -->
+  <joint name="joint2_shoulder" type="revolute">
+    <parent link="turntable_link"/>
+    <child link="link1"/>
+    <origin xyz="0.0 0.0 0.040" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="1.047198" upper="3.141593" effort="20.0" velocity="2.5"/>
+    <dynamics damping="0.1" friction="0.05"/>
+  </joint>
+
+  <!-- 4. Forearm Link (L2 = 0.135 m) -->
+  <link name="link2">
+    <inertial>
+      <origin xyz="0.070511 -0.001367 0.0" rpy="0 0 0"/>
+      <mass value="0.104494"/>
+      <inertia ixx="0.00001596" ixy="-0.00000921" ixz="0.0" iyy="0.00030218" iyz="0.0" izz="0.00030005"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://esp_4dof_arm/meshes/link2.STL"/>
+      </geometry>
+      <material name="steel_blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://esp_4dof_arm/meshes/link2.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Joint 3: Elbow Pitch (theta_2, axis -Y, L1 = 0.190 m) -->
+  <joint name="joint3_elbow" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="0.190 0.0 0.0" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.785398" upper="1.919862" effort="15.0" velocity="2.5"/>
+    <dynamics damping="0.08" friction="0.04"/>
+  </joint>
+
+  <!-- 5. Wrist + Closed-Jaw End-Effector Assembly (L3 = 0.165 m) -->
+  <link name="wrist_gripper_link">
+    <inertial>
+      <origin xyz="0.061819 0.0 0.0" rpy="0 0 0"/>
+      <mass value="0.122554"/>
+      <inertia ixx="0.00002844" ixy="0.0" ixz="0.0" iyy="0.00020984" iyz="0.0" izz="0.00022656"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://esp_4dof_arm/meshes/wrist_gripper_link.STL"/>
+      </geometry>
+      <material name="brushed_aluminum"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://esp_4dof_arm/meshes/wrist_gripper_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Joint 4: Wrist Pitch (theta_3, axis -Y, L2 = 0.135 m) -->
+  <joint name="joint4_wrist" type="revolute">
+    <parent link="link2"/>
+    <child link="wrist_gripper_link"/>
+    <origin xyz="0.135 0.0 0.0" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-1.570796" upper="1.221730" effort="10.0" velocity="3.0"/>
+    <dynamics damping="0.05" friction="0.02"/>
+  </joint>
+
+  <!-- 6. Tool Center Point (TCP) Frame -->
+  <link name="tool_tip"/>
+
+  <!-- Joint 5: Fixed TCP Offset (L3 = 0.165 m closed-jaw reach) -->
+  <joint name="joint5_tcp" type="fixed">
+    <parent link="wrist_gripper_link"/>
+    <child link="tool_tip"/>
+    <origin xyz="0.165 0.0 0.0" rpy="0 0 0"/>
+  </joint>
+
+</robot>
