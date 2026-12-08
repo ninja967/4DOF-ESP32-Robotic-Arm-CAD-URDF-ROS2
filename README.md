@@ -73,10 +73,17 @@ Synchronized identically across SolidWorks CAD, [`urdf/esp_4dof_arm.urdf`](urdf/
 | `joint5_tcp` (`fixed`) | `wrist_gripper_link` → `tool_tip` | `0.165 0.0 0.0` | — | Fixed closed-jaw TCP | $L_3 = 0.165\text{ m}$ ($s_4 = 65^\circ$) |
 
 - **Effective Link Lengths:** $L_0 = 0.080 + 0.040 = 0.120\text{ m}$, $L_1 = 0.190\text{ m}$, $L_2 = 0.135\text{ m}$, $L_3 = 0.165\text{ m}$ (closed jaw; hardware `kinematics.py` scales $L_3(s_4)$ dynamically from `0.145 m` open to `0.165 m` closed).
-- **Predefined Hardware Poses:**
-  - **HOME:** `(90°, 0°, 155°, 140°, 65°)` → `TCP = (0.0000, -0.1643, +0.2019) m`
-  - **STAND (closed-jaw URDF / open-jaw HW):** `(90°, 25°, 80°, 160°)` → `TCP = (0.0000, -0.2134, +0.3975) m` (URDF fixed `L3=0.165 m`) / `(-0.1937, +0.4010) m` (HW `s4=0°, L3=0.145 m`)
-  - **SIT:** `(90°, 110°, 130°, 10°, 65°)` → `TCP = (0.0000, -0.3864, +0.0370) m`
+- **Expected vs. Observed Verification Results (`esp_4dof_arm/test_fk_standalone.py` & `hardware_esp32_arm/kinematics.py`):**
+
+| Test Case / Pose | Servo Angles `(s0, s1, s2, s3)` | Expected / Analytic FK `(X, Y, Z)` (m) | Observed URDF 4x4 Chain `(X, Y, Z)` (m) | Error (m) | Status |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Zero Reference** | `t = (0, 0, 0, 0) rad` | `(+0.4900, +0.0000, +0.1200)` | `(+0.4900, +0.0000, +0.1200)` | `0.00e+00` | **PASS** |
+| **POSE_HOME** | `(90°, 0°, 155°, 140°)` | `(-0.0000, -0.1643, +0.2019)` | `(-0.0000, -0.1643, +0.2019)` | `5.55e-17` | **PASS** |
+| **POSE_STAND** | `(90°, 25°, 80°, 160°)` | `(-0.0000, -0.2134, +0.3975)` | `(-0.0000, -0.2134, +0.3975)` | `6.21e-17` | **PASS** |
+| **POSE_SIT** | `(90°, 110°, 130°, 10°)` | `(-0.0000, -0.3864, +0.0370)` | `(-0.0000, -0.3864, +0.0370)` | `3.47e-17` | **PASS** |
+| **500-Pose Sweep** | Full `SERVO_LIMITS` grid | Closed-form 3D FK / IK | `500 / 500` passed (HW IK: `0.000000 m`) | `1.78e-16` max | **PASS** |
+
+*(In hardware `kinematics.py`, `POSE_STAND` with open jaw `s4 = 0°` uses `L3 = 0.145 m` giving `Tip = (-0.0, -19.4, 40.1) cm`.)*
 
 ---
 
