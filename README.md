@@ -85,6 +85,15 @@ Synchronized identically across SolidWorks CAD, [`urdf/esp_4dof_arm.urdf`](urdf/
 
 *(In hardware `kinematics.py`, `POSE_STAND` with open jaw `s4 = 0°` uses `L3 = 0.145 m` giving `Tip = (-0.0, -19.4, 40.1) cm`.)*
 
+### Simulation (ROS 2 URDF) vs. Firmware & Model Discrepancy Analysis
+All deviations below are computed deterministically from actual repository constants ([`urdf/esp_4dof_arm.urdf`](urdf/esp_4dof_arm.urdf), [`hardware_esp32_arm/kinematics.py`](hardware_esp32_arm/kinematics.py), [`hardware_esp32_arm/esp_code/esp_code.ino`](hardware_esp32_arm/esp_code/esp_code.ino), and [`hardware_esp32_arm/README.md`](hardware_esp32_arm/README.md)) via [`esp_4dof_arm/model_firmware_comparison.py`](esp_4dof_arm/model_firmware_comparison.py) (**no fabricated physical measurements**):
+
+* **PWM & Integer Quantization (`esp_code.ino`)**: Firmware dispatches integer degrees and applies Arduino `map(angle, 0, 180, 150, 600)` integer division (`0.4°` PCA9685 tick steps, dropping odd integer degrees by `-0.2°`), yielding `0.950 mm` (`POSE_HOME`), `1.222 mm` (`POSE_STAND`), and `0.000 mm` (`POSE_SIT`, even angles), plus **Mean `3.148 mm` / RMS `3.592 mm` / Max `9.444 mm`** along the `20 Hz` sinusoidal sweep and **Mean `3.039 mm` / Max `9.049 mm`** across `500` random continuous poses.
+* **Dynamic Gripper $L_3(s_4)$ Offset**: Static URDF `joint5_tcp` fixes `L3 = 0.165 m` (closed jaw), whereas `kinematics.py` contracts $L_3$ to `0.145 m` when open (`POSE_STAND`, `s4 = 0°`), creating an exact **`20.000 mm`** shift along the wrist axis (`21.090 mm` combined with PWM rounding).
+* **Nominal Documentation vs. Calibrated URDF**: Updating uncalibrated nominal dimensions (`12.5/18.5/14.5/14.0–17.0 cm`) to calibrated links (`12.0/19.0/13.5/14.5–16.5 cm`) corrects a **`12.975–28.310 mm`** benchmark shift (**Mean `19.885 mm`** across 500 workspace poses).
+
+![4-DOF URDF vs Hardware Model and Firmware Discrepancy](docs/sim_vs_firmware_discrepancy.png)
+
 ---
 
 ## 🛠️ SolidWorks Physical & Mass Properties
@@ -108,11 +117,14 @@ esp_4dof_arm/
 ├── cad/                                # SolidWorks .SLDPRT, .SLDASM, .STEP, and .png renders
 ├── config/
 │   └── joint_names_esp_4dof_arm.yaml
+├── docs/
+│   └── sim_vs_firmware_discrepancy.png # Deterministic URDF vs firmware/gripper deviation plots
 ├── esp_4dof_arm/                       # ROS 2 Python nodes & kinematics module
 │   ├── __init__.py
 │   ├── kinematics_core.py              # Synchronized 4-DOF FK & servo<->URDF mapping
 │   ├── sine_wave_joint_publisher.py    # 20 Hz multi-joint sinusoidal trajectory publisher
 │   ├── forward_kinematics_verifier.py  # Timestamp-matched TF2 vs analytic FK validator node
+│   ├── model_firmware_comparison.py    # Deterministic URDF vs PWM & calibration plot generator
 │   └── test_fk_standalone.py           # Offline URDF XML + 500-pose FK verification
 ├── hardware_esp32_arm/                 # ESP32 + PCA9685 firmware, FK/IK Tkinter UIs, MediaPipe tracker
 │   ├── COLCON_IGNORE                   # Prevents colcon from scanning hardware scripts
@@ -143,6 +155,7 @@ esp_4dof_arm/
 ```bash
 python3 esp_4dof_arm/test_fk_standalone.py
 python3 hardware_esp32_arm/kinematics.py
+python3 esp_4dof_arm/model_firmware_comparison.py
 ```
 
 ### 2. ROS 2 Humble Build & Simulation (Ubuntu 22.04)
