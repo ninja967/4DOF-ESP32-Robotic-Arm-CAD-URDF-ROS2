@@ -22,6 +22,10 @@ import sys
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
+SRC_PARENT = os.path.dirname(REPO_ROOT)
+if not os.path.isdir(os.path.join(REPO_ROOT, "hardware_esp32_arm")) and os.path.isdir(os.path.join(SRC_PARENT, "hardware_esp32_arm")):
+    if SRC_PARENT not in sys.path:
+        sys.path.append(SRC_PARENT)
 
 from esp_4dof_arm import kinematics_core as kc  # noqa: E402
 from hardware_esp32_arm import kinematics as hw  # noqa: E402
